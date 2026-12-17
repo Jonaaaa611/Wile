@@ -1,0 +1,20 @@
+# Secretos
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Node y Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+
+# Registros y sistema
+*.log
+.DS_Store
