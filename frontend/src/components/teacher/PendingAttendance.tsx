@@ -1,5 +1,5 @@
 import { ChevronRight, Users } from "lucide-react";
-
+import Link from "next/link";
 type Props = {
   total: number;
   presentes: number;
@@ -26,14 +26,14 @@ export function PendingAttendance({ total, presentes, ausentes }: Props) {
         ))}
       </dl>
 
-      <button
-        type="button"
+    <Link
+        href="/pasar-lista"
         className="flex min-h-14 w-full items-center justify-between rounded-xl bg-principal px-4 text-lg font-bold text-white"
       >
         <Users className="size-6" aria-hidden />
         Gestionar asistencias
         <ChevronRight className="size-6" aria-hidden />
-      </button>
+      </Link>
     </section>
   );
 }
