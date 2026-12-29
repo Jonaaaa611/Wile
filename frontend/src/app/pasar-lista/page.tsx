@@ -1,17 +1,31 @@
+import { Suspense } from "react";
 import { TakeAttendance, type Alumno } from "@/components/teacher/TakeAttendance";
 
-// Alumnos inventados: después van a venir del backend
-const alumnosDeEjemplo: Alumno[] = [
-  { numero: 1, nombre: "Alumno Uno", curso: "4° A" },
-  { numero: 2, nombre: "Alumno Dos", curso: "4° A" },
-  { numero: 3, nombre: "Alumno Tres", curso: "4° A" },
-];
+type Props = { searchParams: Promise<{ clase?: string }> };
 
-export default function PasarLista() {
+async function Lista({ searchParams }: Props) {
+  const { clase = "1" } = await searchParams;
+
+  let alumnos: Alumno[];
+  try {
+    const url = `http://127.0.0.1:8000/clases/${encodeURIComponent(clase)}/alumnos`;
+    const respuesta = await fetch(url, { cache: "no-store" });
+    if (!respuesta.ok) throw new Error();
+    alumnos = await respuesta.json();
+  } catch {
+    return <p role="alert">No se pudo cargar la lista.</p>;
+  }
+
+  return <TakeAttendance key={clase} alumnos={alumnos} />;
+}
+
+export default function PasarLista({ searchParams }: Props) {
   return (
-    <main className="mx-auto w-full max-w-md p-4">
+    <main className="mx-auto w-full max-w-md overflow-x-hidden p-4">
       <h1 className="mb-4 text-xl font-bold">Pasar lista</h1>
-      <TakeAttendance alumnos={alumnosDeEjemplo} />
+      <Suspense fallback={<p role="status">Cargando alumnos...</p>}>
+        <Lista searchParams={searchParams} />
+      </Suspense>
     </main>
   );
 }

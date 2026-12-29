@@ -40,7 +40,7 @@ export function ClassSelector({ cursos }: { cursos: Curso[] })  {
       </div>
 
       <ClassCard key={clase.id} materia={clase.materia} fecha="23 de mayo de 2027" turno={clase.turno} />
-      <PendingAttendance total={clase.total} presentes={0} ausentes={0} />
+      <PendingAttendance key={`lista-${clase.id}`} claseId={clase.id} total={clase.total} presentes={0} ausentes={0} />
       <CancelClass key={`cancelar-${clase.id}`} materia={`${clase.materia} ${clase.curso}`} />
     </div>
   );

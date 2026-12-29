@@ -1,12 +1,13 @@
 import { ChevronRight, Users } from "lucide-react";
 import Link from "next/link";
 type Props = {
+  claseId: number;
   total: number;
   presentes: number;
   ausentes: number;
 };
 
-export function PendingAttendance({ total, presentes, ausentes }: Props) {
+export function PendingAttendance({ claseId, total, presentes, ausentes }: Props) {
   const datos = [
     { texto: "Alumnos", valor: total },
     { texto: "Presentes", valor: presentes },
@@ -27,7 +28,7 @@ export function PendingAttendance({ total, presentes, ausentes }: Props) {
       </dl>
 
     <Link
-        href="/pasar-lista"
+      href={`/pasar-lista?clase=${claseId}`}
         className="flex min-h-14 w-full items-center justify-between rounded-xl bg-principal px-4 text-lg font-bold text-white"
       >
         <Users className="size-6" aria-hidden />
