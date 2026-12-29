@@ -1,11 +1,13 @@
 @import "tailwindcss";
 
 @theme inline {
+  --radius-xl: 0.25rem;
+  --radius-2xl: 0.5rem;
   --color-fondo: #f7f7f2;
   --color-superficie: #ffffff;
   --color-principal: #373a70;
-  --color-secundario: #687d45;
-  --color-verde-suave: #dce8dd;
+  --color-secundario: #373a70;
+  --color-verde-suave: #e4e5f1;
   --color-texto: #24243d;
   --color-texto-suave: #5f5f78;
   --color-alerta: #c83c3c;
