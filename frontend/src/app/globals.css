@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-fondo: #f7f7f2;
+  --color-superficie: #ffffff;
+  --color-principal: #373a70;
+  --color-secundario: #687d45;
+  --color-verde-suave: #dce8dd;
+  --color-texto: #24243d;
+  --color-texto-suave: #5f5f78;
+  --color-alerta: #c83c3c;
+  --color-alerta-suave: #f8dede;
+  --font-sans: var(--font-geist-sans);
+}
+
+body {
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font-family: var(--font-sans), sans-serif;
+}
