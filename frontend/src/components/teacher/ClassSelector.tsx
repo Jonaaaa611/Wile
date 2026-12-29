@@ -7,16 +7,18 @@ import { ClassCard } from "./ClassCard";
 import { PendingAttendance } from "./PendingAttendance";
 
 // Datos de ejemplo: después van a venir del backend
-const cursos = [
-  { id: 1, materia: "Matemática", curso: "4° A", horario: "08:00 a 10:00", turno: "mañana", total: 25 },
-  { id: 2, materia: "Matemática", curso: "5° B", horario: "14:00 a 16:00", turno: "tarde", total: 30 },
-  { id: 3, materia: "Matemática", curso: "6° A", horario: "16:15 a 18:15", turno: "tarde", total: 22 },
-];
-
+export type Curso = {
+  id: number;
+  materia: string;
+  curso: string;
+  horario: string;
+  turno: string;
+  total: number;
+};
 const flecha =
   "flex size-12 items-center justify-center rounded-xl border border-principal/30 bg-superficie disabled:opacity-30";
 
-export function ClassSelector() {
+export function ClassSelector({ cursos }: { cursos: Curso[] })  {
   const [posicion, setPosicion] = useState(0);
   const clase = cursos[posicion];
 
