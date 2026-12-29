@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
 
 app = FastAPI(title="Wile API")
 
@@ -16,6 +17,14 @@ CLASES = [
 ]
 
 
+class Respuesta(BaseModel):
+    numero: int
+    presente: bool
+
+
+listas: dict[int, list[Respuesta]] = {}  # se borra al reiniciar
+
+
 @app.get("/salud")
 def salud():
     return {"estado": "ok"}
@@ -23,7 +32,18 @@ def salud():
 
 @app.get("/clases")
 def listar_clases():
-    return [{**clase, "total": len(ALUMNOS[clase["id"]])} for clase in CLASES]
+    resultado = []
+    for clase in CLASES:
+        lista = listas.get(clase["id"], [])
+        presentes = sum(r.presente for r in lista)
+        resultado.append({
+            **clase,
+            "total": len(ALUMNOS[clase["id"]]),
+            "presentes": presentes,
+            "ausentes": len(lista) - presentes,
+            "tomada": clase["id"] in listas,
+        })
+    return resultado
 
 
 @app.get("/clases/{clase_id}/alumnos")
@@ -35,3 +55,14 @@ def listar_alumnos(clase_id: int):
         {"numero": n, "nombre": nombre, "curso": curso}
         for n, nombre in enumerate(ALUMNOS[clase_id], start=1)
     ]
+
+
+@app.post("/clases/{clase_id}/asistencias")
+def guardar_asistencias(clase_id: int, lista: list[Respuesta]):
+    if clase_id not in ALUMNOS:
+        raise HTTPException(status_code=404, detail="Clase no encontrada")
+    esperados = list(range(1, len(ALUMNOS[clase_id]) + 1))
+    if sorted(r.numero for r in lista) != esperados:
+        raise HTTPException(status_code=422, detail="La lista está incompleta o repetida")
+    listas[clase_id] = lista
+    return {"guardada": True}

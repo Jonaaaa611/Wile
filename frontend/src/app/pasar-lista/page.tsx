@@ -16,7 +16,7 @@ async function Lista({ searchParams }: Props) {
     return <p role="alert">No se pudo cargar la lista.</p>;
   }
 
-  return <TakeAttendance key={clase} alumnos={alumnos} />;
+  return <TakeAttendance key={clase} claseId={clase} alumnos={alumnos} />;
 }
 
 export default function PasarLista({ searchParams }: Props) {

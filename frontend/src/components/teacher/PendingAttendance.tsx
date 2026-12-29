@@ -5,9 +5,11 @@ type Props = {
   total: number;
   presentes: number;
   ausentes: number;
+  tomada: boolean;
 };
 
-export function PendingAttendance({ claseId, total, presentes, ausentes }: Props) {
+export function PendingAttendance({ claseId, total, presentes, ausentes, tomada }: Props) {
+
   const datos = [
     { texto: "Alumnos", valor: total },
     { texto: "Presentes", valor: presentes },

@@ -8,7 +8,7 @@ export type Alumno = { numero: number; nombre: string; curso: string };
 
 const boton = "min-h-16 rounded-xl border border-principal text-lg font-bold disabled:opacity-40";
 
-export function TakeAttendance({ alumnos }: { alumnos: Alumno[] }) {
+export function TakeAttendance({ alumnos, claseId }: { alumnos: Alumno[]; claseId: string }) {
   // Una respuesta por alumno ya marcado: true = presente, false = ausente
   const [respuestas, setRespuestas] = useState<boolean[]>([]);
 
@@ -18,11 +18,20 @@ export function TakeAttendance({ alumnos }: { alumnos: Alumno[] }) {
   const corregir = (indice: number) =>
   setRespuestas(respuestas.map((r, i) => (i === indice ? !r : r)));
 
-  const confirmar = () => {
-   if (window.confirm(`¿Confirmar ${presentes} presentes y ${respuestas.length - presentes} ausentes?`)) {
-     window.alert("Todavía no hay backend: la lista no se guardó.");
-  }
-};
+  const confirmar = async () => {
+    if (!window.confirm("¿Guardar la lista?")) return;
+    try {
+      const res = await fetch(`/api/clases/${claseId}/asistencias`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(alumnos.map((a, i) => ({ numero: a.numero, presente: respuestas[i] }))),
+      });
+      if (!res.ok) throw new Error();
+      window.alert("Lista guardada.");
+    } catch {
+      window.alert("No se pudo guardar. Probá de nuevo.");
+    }
+  };
   return (
     <div className="space-y-4">
       <p className="text-center font-bold">

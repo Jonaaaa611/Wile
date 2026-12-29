@@ -14,6 +14,9 @@ export type Curso = {
   horario: string;
   turno: string;
   total: number;
+  presentes: number;
+  ausentes: number;
+  tomada: boolean;
 };
 const flecha =
   "flex size-12 items-center justify-center rounded-xl border border-principal/30 bg-superficie disabled:opacity-30";
@@ -40,7 +43,14 @@ export function ClassSelector({ cursos }: { cursos: Curso[] })  {
       </div>
 
       <ClassCard key={clase.id} materia={clase.materia} fecha="23 de mayo de 2027" turno={clase.turno} />
-      <PendingAttendance key={`lista-${clase.id}`} claseId={clase.id} total={clase.total} presentes={0} ausentes={0} />
+      <PendingAttendance
+        key={`lista-${clase.id}`}
+        claseId={clase.id}
+        total={clase.total}
+        presentes={clase.presentes}
+        ausentes={clase.ausentes}
+        tomada={clase.tomada}
+      />
       <CancelClass key={`cancelar-${clase.id}`} materia={`${clase.materia} ${clase.curso}`} />
     </div>
   );
