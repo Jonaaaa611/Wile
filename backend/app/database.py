@@ -3,7 +3,7 @@ from datetime import date
 from pathlib import Path
 
 from dotenv import load_dotenv
-from sqlalchemy import URL, create_engine
+from sqlalchemy import URL, ForeignKey, UniqueConstraint, create_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 load_dotenv(Path(__file__).resolve().parents[2] / ".env")
@@ -22,14 +22,32 @@ class Base(DeclarativeBase):
     pass
 
 
-class Asistencia(Base):
-    __tablename__ = "asistencias"
 
-    # Una fila por clase, día y alumno
+class Asistencia(Base):
+
+    __tablename__ = "asistencias"
+    
     clase_id: Mapped[int] = mapped_column(primary_key=True)
     fecha: Mapped[date] = mapped_column(primary_key=True)
     numero: Mapped[int] = mapped_column(primary_key=True)
     presente: Mapped[bool]
 
 
-Base.metadata.create_all(engine)
+class Clase(Base):
+    __tablename__ = "clases"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    materia: Mapped[str]
+    curso: Mapped[str]
+    horario: Mapped[str]
+    turno: Mapped[str]
+
+
+class Alumno(Base):
+    __tablename__ = "alumnos"
+    __table_args__ = (UniqueConstraint("clase_id", "numero"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    clase_id: Mapped[int] = mapped_column(ForeignKey("clases.id"))
+    numero: Mapped[int]
+    nombre: Mapped[str]
