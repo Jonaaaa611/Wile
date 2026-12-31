@@ -51,3 +51,12 @@ class Alumno(Base):
     clase_id: Mapped[int] = mapped_column(ForeignKey("clases.id"))
     numero: Mapped[int]
     nombre: Mapped[str]
+
+class Usuario(Base):
+    __tablename__ = "usuarios"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    correo: Mapped[str] = mapped_column(unique=True)
+    nombre: Mapped[str]
+    rol: Mapped[str]  # profesor, preceptor o alumno
+    clave_hash: Mapped[str]
