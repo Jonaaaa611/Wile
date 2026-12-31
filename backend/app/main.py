@@ -1,5 +1,9 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
+from datetime import date
+from sqlalchemy import delete, select
+from sqlalchemy.orm import Session
+from app.database import Asistencia, engine
 
 app = FastAPI(title="Wile API")
 
@@ -22,7 +26,7 @@ class Respuesta(BaseModel):
     presente: bool
 
 
-listas: dict[int, list[Respuesta]] = {}  # se borra al reiniciar
+
 
 
 @app.get("/salud")
@@ -31,17 +35,21 @@ def salud():
 
 
 @app.get("/clases")
+@app.get("/clases")
 def listar_clases():
     resultado = []
     for clase in CLASES:
-        lista = listas.get(clase["id"], [])
-        presentes = sum(r.presente for r in lista)
+        with Session(engine) as db:
+            lista = db.scalars(select(Asistencia.presente).where(
+                Asistencia.clase_id == clase["id"], Asistencia.fecha == date.today()
+            )).all()
+        presentes = sum(lista)
         resultado.append({
             **clase,
             "total": len(ALUMNOS[clase["id"]]),
             "presentes": presentes,
             "ausentes": len(lista) - presentes,
-            "tomada": clase["id"] in listas,
+            "tomada": len(lista) > 0,
         })
     return resultado
 
@@ -64,5 +72,14 @@ def guardar_asistencias(clase_id: int, lista: list[Respuesta]):
     esperados = list(range(1, len(ALUMNOS[clase_id]) + 1))
     if sorted(r.numero for r in lista) != esperados:
         raise HTTPException(status_code=422, detail="La lista está incompleta o repetida")
-    listas[clase_id] = lista
+
+    hoy = date.today()
+    with Session(engine) as db:
+        # Si ya se había pasado lista hoy, se reemplaza
+        db.execute(delete(Asistencia).where(Asistencia.clase_id == clase_id, Asistencia.fecha == hoy))
+        db.add_all(
+            Asistencia(clase_id=clase_id, fecha=hoy, numero=r.numero, presente=r.presente)
+            for r in lista
+        )
+        db.commit()
     return {"guardada": True}
