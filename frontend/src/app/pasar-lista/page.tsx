@@ -1,3 +1,5 @@
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { TakeAttendance, type Alumno } from "@/components/teacher/TakeAttendance";
 
@@ -6,15 +8,12 @@ type Props = { searchParams: Promise<{ clase?: string }> };
 async function Lista({ searchParams }: Props) {
   const { clase = "1" } = await searchParams;
 
-  let alumnos: Alumno[];
-  try {
-    const url = `http://127.0.0.1:8000/clases/${encodeURIComponent(clase)}/alumnos`;
-    const respuesta = await fetch(url, { cache: "no-store" });
-    if (!respuesta.ok) throw new Error();
-    alumnos = await respuesta.json();
-  } catch {
-    return <p role="alert">No se pudo cargar la lista.</p>;
-  }
+  const cookie = (await headers()).get("cookie") ?? "";
+  const url = `http://127.0.0.1:8000/clases/${encodeURIComponent(clase)}/alumnos`;
+  const res = await fetch(url, { headers: { cookie }, cache: "no-store" }).catch(() => null);
+  if (res?.status === 401) redirect("/login");
+  if (!res?.ok) return <p role="alert">No se pudo cargar la lista.</p>;
+  const alumnos: Alumno[] = await res.json();
 
   return <TakeAttendance key={clase} claseId={clase} alumnos={alumnos} />;
 }

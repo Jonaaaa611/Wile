@@ -11,9 +11,16 @@ export function LoginForm() {
   return (
     <form
       className="space-y-4"
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault(); // evita que se recargue la página
-        setMensaje("El inicio de sesión todavía no está conectado.");
+        const datos = Object.fromEntries(new FormData(e.currentTarget));
+        const res = await fetch("/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ correo: datos.usuario, clave: datos.clave }),
+        }).catch(() => null);
+        if (res?.ok) window.location.href = "/";
+        else setMensaje(res?.status === 401 ? "Correo o contraseña incorrectos." : "No se pudo conectar.");
       }}
     >
       <label className="block font-bold">

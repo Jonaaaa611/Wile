@@ -11,13 +11,14 @@ const clasesDeEjemplo: Clase[] = [
   { numero: 3, fecha: "06/06/2027", estado: "pendiente" },
 ];
 
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+
 async function traerCursos(): Promise<Curso[] | null> {
-  try {
-    const respuesta = await fetch("http://127.0.0.1:8000/clases", { cache: "no-store" });
-    return respuesta.ok ? await respuesta.json() : null;
-  } catch {
-    return null; // la API está apagada
-  }
+  const cookie = (await headers()).get("cookie") ?? "";
+  const res = await fetch("http://127.0.0.1:8000/clases", { headers: { cookie }, cache: "no-store" }).catch(() => null);
+  if (res?.status === 401) redirect("/login");
+  return res?.ok ? res.json() : null;
 }
 
 // Solo esta parte espera a la API
